@@ -24,11 +24,6 @@
             "output": "."
           },
           {
-            "glob": "*/assembly.json",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
-          },
-          {
             "glob": "*/model.glb",
             "input": "apps/papikapi-api/public/models",
             "output": "/figures"

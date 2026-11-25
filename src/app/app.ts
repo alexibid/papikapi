@@ -51,11 +51,21 @@ export class App implements AfterViewInit, OnDestroy {
 
   protected readonly wordless = computed(() => WORDLESS_ROUTES.includes(this.url()));
 
+  protected readonly profileText = computed(() =>
+    this.i18n.translate(this.onDiary() ? 'profileToChild' : 'toParents')
+  );
+
   protected readonly profileLabel = computed(() =>
-    this.i18n.translate(this.onDiary() ? 'profileToChild' : 'profileToParent')
+    this.onDiary()
+      ? this.profileText()
+      : `${this.profileText()} - ${this.i18n.translate('profileToParent')}`
   );
 
   protected readonly languageCode = computed(() => this.i18n.currentLang().toUpperCase());
+
+  protected readonly languageToggleLabel = computed(
+    () => `${this.languageCode()} - ${this.i18n.translate('languageToggleLabel')}`
+  );
 
   constructor() {
     effect(() => {

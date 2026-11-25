@@ -1,51 +1,30 @@
-import { Injectable, inject } from '@angular/core';
-import {
-  FigureAsset,
-  isStaticAsset,
-  parseFigureUrl,
-  studioFigureUrl,
-} from '@application/config/figures';
+import { Injectable } from '@angular/core';
+import { isStaticAsset, parseFigureUrl } from '@application/config/figures';
 import { AssemblyPlan } from '@domain/assembly/assembly-plan';
 import { readAssemblyPlan } from '@domain/assembly/assembly-plan-reader';
-import { FigureAssetsService } from './figure-assets.service';
+
+const API_ASSEMBLY_URL_PATTERN =
+  /^http:\/\/localhost:4500\/api\/v1\/models\/[^/?#]+\/assembly(?:\?.*)?$/;
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyPlanService {
-  private readonly assets = inject(FigureAssetsService);
-
   async load(url: string): Promise<AssemblyPlan> {
-    const response = await this.firstAvailable(url);
-    if (!response.ok) {
+    const endpoint = this.resolveApiEndpoint(url);
+    const response = await fetch(endpoint, { cache: 'no-store' });
+    if (!isStaticAsset(response)) {
       throw new Error(`${response.status} ${response.statusText}`);
     }
     return readAssemblyPlan(await response.json());
   }
 
-  private async firstAvailable(url: string): Promise<Response> {
+  private resolveApiEndpoint(url: string): string {
     const asset = parseFigureUrl(url);
     if (asset) {
-      const studio = await this.fromStudio(asset);
-      if (studio) return studio;
+      return `http://localhost:4500/api/v1/models/${encodeURIComponent(asset.figureId)}/assembly`;
     }
-    const bundled = await fetch(url, { cache: 'no-store' });
-    if (isStaticAsset(bundled) || !asset) return bundled;
-    return (await this.fromAssets(asset)) ?? bundled;
-  }
-
-  private async fromAssets(asset: FigureAsset): Promise<Response | null> {
-    try {
-      return await fetch(await this.assets.assetUrl(asset.figureId, asset.file));
-    } catch {
-      return null;
+    if (API_ASSEMBLY_URL_PATTERN.test(url)) {
+      return url;
     }
-  }
-
-  private async fromStudio(asset: FigureAsset): Promise<Response | null> {
-    try {
-      const response = await fetch(studioFigureUrl(asset), { cache: 'no-store' });
-      return isStaticAsset(response) ? response : null;
-    } catch {
-      return null;
-    }
+    throw new Error(`Invalid assembly plan URL: ${url}`);
   }
 }
