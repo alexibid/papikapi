@@ -1,3 +1,9 @@
+## 0.1.21 (2026-11-28)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** load assembly plans only from the api endpoint and fix toggle labels (b4a4ef2)
+
 ## 0.1.20 (2026-11-18)
 
 ### 🐛 Bug Fixes
