@@ -1,3 +1,9 @@
+## 0.1.22 (2026-11-29)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** fix storybook navigation, story imports and tsconfig (2a280ed)
+
 ## 0.1.21 (2026-11-28)
 
 ### 🐛 Bug Fixes
