@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/angular-vite';
 import { applicationConfig } from '@storybook/angular-vite';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { I18N_CONFIG_TOKEN } from '@ibid/services';
 import { PAPIKAPI_I18N_CONFIG } from '../src/app/i18n.config';
 
@@ -10,7 +10,7 @@ const preview: Preview = {
   decorators: [
     applicationConfig({
       providers: [
-        provideRouter([]),
+        provideRouter([], withDisabledInitialNavigation()),
         { provide: I18N_CONFIG_TOKEN, useValue: PAPIKAPI_I18N_CONFIG },
       ],
     }),

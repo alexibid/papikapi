@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { moduleMetadata } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular-vite';
 import { BalloonBunchComponent } from './balloon-bunch';
 
 const meta: Meta<BalloonBunchComponent> = {
