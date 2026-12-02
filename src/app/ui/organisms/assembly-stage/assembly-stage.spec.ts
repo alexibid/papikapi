@@ -14,16 +14,21 @@ const stubRenderer = {
 describe('AssemblyStageComponent', () => {
   const plans = { load: vi.fn().mockRejectedValue(new Error('offline')) };
 
-  beforeEach(() =>
-    TestBed.configureTestingModule({
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {});
+    return TestBed.configureTestingModule({
       imports: [AssemblyStageComponent],
       providers: [
         { provide: AssemblyPlanService, useValue: plans },
         { provide: RENDERER_FACTORY, useValue: () => stubRenderer },
         { provide: FINAL_MODEL_LOADER, useValue: () => Promise.reject(new Error('offline')) },
       ],
-    })
-  );
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   let fixture: ComponentFixture<AssemblyStageComponent>;
 

@@ -121,13 +121,8 @@ describe('User Journey: Voice-to-Prompt Figure Creation Flow (Generic OCP Dictat
     });
 
     let clipboardText = '';
-    const originalClipboard = navigator.clipboard;
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: async (text: string) => {
-          clipboardText = text;
-        },
-      },
+    const clipboardSpy = vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (text: string) => {
+      clipboardText = text;
     });
 
     try {
@@ -146,12 +141,11 @@ describe('User Journey: Voice-to-Prompt Figure Creation Flow (Generic OCP Dictat
       expect(event.prompt).toContain('green');
       expect(event.prompt).toBe('bicolor black and white cat with gold wings and green eyes');
 
-      // Full studio prompt copied to clipboard with studio 3D/papercraft invariants
       expect(clipboardText).toContain(event.prompt);
       expect(clipboardText).toContain('standing naturally on all four paws');
       expect(clipboardText).toContain('pure low-poly papercraft cardstock facets');
     } finally {
-      Object.assign(navigator, { clipboard: originalClipboard });
+      clipboardSpy.mockRestore();
     }
   });
 

@@ -10,6 +10,7 @@ describe('ModelPromptModalComponent', () => {
   let component: ModelPromptModalComponent;
 
   beforeEach(async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [ModelPromptModalComponent],
     }).compileComponents();
@@ -17,6 +18,10 @@ describe('ModelPromptModalComponent', () => {
     fixture = TestBed.createComponent(ModelPromptModalComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('initializes with empty prompt, no photos, and disabled CRIAR button', () => {
@@ -162,13 +167,8 @@ describe('ModelPromptModalComponent', () => {
     });
 
     let writtenText = '';
-    const originalClipboard = navigator.clipboard;
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: async (text: string) => {
-          writtenText = text;
-        },
-      },
+    vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (text: string) => {
+      writtenText = text;
     });
 
     let createdEvent: CreatedModel | null = null;
@@ -176,36 +176,23 @@ describe('ModelPromptModalComponent', () => {
       createdEvent = val;
     });
 
-    try {
-      await component['createModel']();
+    await component['createModel']();
 
-      expect(createdEvent).not.toBeNull();
-      expect(writtenText).toContain('a blue dragon');
-      expect(component.statusMessage()).toBeTruthy();
-    } finally {
-      Object.assign(navigator, { clipboard: originalClipboard });
-    }
+    expect(createdEvent).not.toBeNull();
+    expect(writtenText).toContain('a blue dragon');
+    expect(component.statusMessage()).toBeTruthy();
   });
 
   it('copies current prompt and sets copied signal', async () => {
     component.promptText.set('gato siamês');
-    const originalClipboard = navigator.clipboard;
     let written = '';
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: async (text: string) => {
-          written = text;
-        },
-      },
+    vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (text: string) => {
+      written = text;
     });
 
-    try {
-      await component['copyCurrent']();
-      expect(written).toContain('gato siamês');
-      expect(component.copied()).toBe(true);
-    } finally {
-      Object.assign(navigator, { clipboard: originalClipboard });
-    }
+    await component['copyCurrent']();
+    expect(written).toContain('gato siamês');
+    expect(component.copied()).toBe(true);
   });
 
   it('emits dismissed when closed', () => {
@@ -264,21 +251,9 @@ describe('ModelPromptModalComponent', () => {
       createdEvent = val;
     });
 
-    const originalClipboard = navigator.clipboard;
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: async () => {},
-      },
-    });
-
-    try {
-      await component['createModel']();
-      const event = createdEvent as CreatedModel;
-      expect(event).toBeDefined();
-      // The emitted model prompt should be in English
-      expect(event.prompt).toBe('a green baby dragon');
-    } finally {
-      Object.assign(navigator, { clipboard: originalClipboard });
-    }
+    await component['createModel']();
+    const event = createdEvent as CreatedModel;
+    expect(event).toBeDefined();
+    expect(event.prompt).toBe('a green baby dragon');
   });
 });
