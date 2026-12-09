@@ -1,3 +1,9 @@
+## 0.1.23 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** build the points store initial state after clearing storage in its spec (89ce200)
+
 ## 0.1.22 (2026-11-29)
 
 ### 🐛 Bug Fixes
