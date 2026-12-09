@@ -3,6 +3,7 @@ import { provideStore } from '@ngrx/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_FIGURE_ID } from '@domain/data/shipped-figures';
 import { pointsReducer } from '@application/state/points.reducer';
+import { getInitialPointsState } from '@application/state/points.state';
 import { ChildPointsStore } from './child-points-store';
 
 describe('ChildPointsStore (NgRx Store + Signals)', () => {
@@ -10,7 +11,7 @@ describe('ChildPointsStore (NgRx Store + Signals)', () => {
     localStorage.clear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideStore({ points: pointsReducer })],
+      providers: [provideStore({ points: pointsReducer }, { initialState: { points: getInitialPointsState() } })],
     });
   });
 
