@@ -1,3 +1,9 @@
+## 0.1.25 (2026-12-10)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** resolve figure assets through a strategy and frame the app to a phone size (e6027fc)
+
 ## 0.1.23 (2026-12-09)
 
 ### 🐛 Bug Fixes
