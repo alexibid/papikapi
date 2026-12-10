@@ -12,6 +12,11 @@ body {
 
 body.papikapi {
   --papikapi-muted: #5a5249;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  margin: 0;
 }
 
 ibid-header {

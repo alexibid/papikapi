@@ -36,6 +36,10 @@ export class FigureAssetsService {
     return (await this.loadCatalogue()).figures;
   }
 
+  directUrl(figureId: string, file: string): string {
+    return `${this.baseUrl}/${figureId}/${file}`;
+  }
+
   async assetUrl(figureId: string, file: string): Promise<string> {
     const revision = (await this.entryOf(figureId)).revisions[file];
     if (!revision) throw new Error(`Figure asset not published: ${figureId}/${file}`);

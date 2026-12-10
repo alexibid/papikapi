@@ -111,7 +111,7 @@ ibid-icon-button {
   &__stage {
     position: relative;
     display: flex;
-    height: calc(100dvh - 16.5rem);
+    height: calc(min(100dvh, 924px) - 16.5rem);
     min-height: 18rem;
   }
 

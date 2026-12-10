@@ -29,10 +29,9 @@ import {
   figureAssemblyUrl,
   figureModelUrl,
   figurePdfUrl,
-  isStaticAsset,
 } from '@application/config/figures';
 import { parseArgs } from '@application/services/dev-bridge';
-import { FigureAssetsService } from '@application/services/figure-assets.service';
+import { FIGURE_ASSET_STRATEGY } from '@application/strategies/figure-asset.strategy';
 import { DiaryStore } from '@application/services/diary-store';
 import { ClassroomStore } from '@application/services/classroom-store';
 import { CreationProgressService } from '@application/services/creation-progress.service';
@@ -102,7 +101,7 @@ export class HomePage implements DoCheck {
   private readonly rhythm = inject(RhythmStore);
   private readonly progress = inject(FigureProgressStore);
   private readonly creation = inject(CreationProgressService);
-  private readonly figureAssets = inject(FigureAssetsService);
+  private readonly figureStrategy = inject(FIGURE_ASSET_STRATEGY);
   private readonly routineStore = inject(RoutineProgressStore);
   private readonly pieceTotal = signal(0);
   private readonly destroyRef = inject(DestroyRef);
@@ -497,47 +496,8 @@ export class HomePage implements DoCheck {
     }
     const figureId = this.currentModelId();
     const primaryUrl = `${figurePdfUrl(figureId)}?v=${this.modelVersion()}`;
-
-    const studioUrl = await this.studioPdfUrl(figureId);
-    if (studioUrl) {
-      window.open(studioUrl, '_blank');
-      return;
-    }
-
-    try {
-      const res = await fetch(primaryUrl, { method: 'HEAD' });
-      if (isStaticAsset(res)) {
-        window.open(primaryUrl, '_blank');
-        return;
-      }
-    } catch {
-      // Fallback
-    }
-
-    const publishedUrl = await this.publishedPdfUrl(figureId);
-    if (publishedUrl) {
-      window.open(publishedUrl, '_blank');
-      return;
-    }
-
-    window.open(primaryUrl, '_blank');
-  }
-
-  private async studioPdfUrl(figureId: string): Promise<string | null> {
-    const url = `http://localhost:4500/models/${figureId}/sheets.pdf?v=${this.modelVersion()}`;
-    try {
-      return isStaticAsset(await fetch(url, { method: 'HEAD' })) ? url : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private async publishedPdfUrl(figureId: string): Promise<string | null> {
-    try {
-      return await this.figureAssets.pdfUrl(figureId);
-    } catch {
-      return null;
-    }
+    const resolved = await this.figureStrategy.resolvePdfUrl(figureId, this.modelVersion());
+    window.open(resolved ?? primaryUrl, '_blank');
   }
 
   protected requestPromptAccess(): void {

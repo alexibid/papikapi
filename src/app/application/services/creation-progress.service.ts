@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { FigureDisplayNames } from '@ibid/utils';
-import { CatalogueFigure, catalogueFiguresOf } from '@domain/models/catalogue-figure';
-import { FigureAssetsService } from './figure-assets.service';
+import { CatalogueFigure } from '@domain/models/catalogue-figure';
+import { FIGURE_ASSET_STRATEGY } from '@application/strategies/figure-asset.strategy';
 
 export type CreationProgressState = 'running' | 'done' | 'failed';
 
@@ -19,7 +19,7 @@ export type CreationProgressListener = (progress: CreationProgress) => void;
 
 @Injectable({ providedIn: 'root' })
 export class CreationProgressService {
-  private readonly assets = inject(FigureAssetsService);
+  private readonly strategy = inject(FIGURE_ASSET_STRATEGY);
 
   connect(figureId: string, listener: CreationProgressListener): () => void {
     if (typeof EventSource === 'undefined') {
@@ -138,33 +138,6 @@ export class CreationProgressService {
   }
 
   async fetchCatalogue(): Promise<readonly CatalogueFigure[]> {
-    if (typeof fetch !== 'function') {
-      return [];
-    }
-
-    // Load catalogue directly from the database API endpoint
-    try {
-      const response = await fetch('http://localhost:4500/api/v1/models', {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(1000),
-      });
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) {
-          return catalogueFiguresOf(data);
-        }
-      }
-    } catch {
-      // Fall back to assets catalogue if API is unreachable
-    }
-
-    try {
-      const figures = await this.assets.catalogueFigures();
-      if (figures.length > 0) return figures;
-    } catch {
-      // Offline fallback
-    }
-
-    return [];
+    return this.strategy.fetchCatalogue();
   }
 }

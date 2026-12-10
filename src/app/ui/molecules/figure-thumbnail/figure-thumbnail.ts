@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { ProjectedFacet } from '@domain/assembly/figure-projection';
 import { FigureThumbnailService } from '@application/services/figure-thumbnail.service';
-import { canonicalFigureId } from '@domain/data/shipped-figures';
+import { FIGURE_ASSET_STRATEGY } from '@application/strategies/figure-asset.strategy';
 import { PictogramComponent } from '@ui/atoms/pictogram/pictogram';
 
 @Component({
@@ -36,6 +36,7 @@ export class FigureThumbnailComponent {
   });
 
   private readonly thumbnails = inject(FigureThumbnailService);
+  private readonly strategy = inject(FIGURE_ASSET_STRATEGY);
 
   constructor() {
     effect(() => {
@@ -43,7 +44,7 @@ export class FigureThumbnailComponent {
       const preferImg = this.preferImage();
       this.facets.set([]);
       if (preferImg) {
-        this.imageSrc.set(`/figures/${canonicalFigureId(figureId)}/preview-three-quarter.webp`);
+        this.imageSrc.set(this.strategy.previewUrl(figureId, 'preview-three-quarter.webp'));
       } else {
         this.imageSrc.set(null);
         this.loadFacets(figureId);
@@ -52,10 +53,9 @@ export class FigureThumbnailComponent {
   }
 
   protected onImageError(): void {
-    const figureId = canonicalFigureId(this.figureId());
     const current = this.imageSrc();
     if (current?.endsWith('preview-three-quarter.webp')) {
-      this.imageSrc.set(`/figures/${figureId}/art.jpeg`);
+      this.imageSrc.set(this.strategy.previewUrl(this.figureId(), 'art.jpeg'));
     } else {
       this.imageSrc.set(null);
       this.loadFacets(this.figureId());
