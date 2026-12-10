@@ -19,6 +19,12 @@ body.papikapi {
   margin: 0;
 }
 
+@media (min-width: 450px) {
+  body.papikapi > papikapi-root {
+    border-radius: 38px !important;
+  }
+}
+
 ibid-header {
   display: block;
 }
