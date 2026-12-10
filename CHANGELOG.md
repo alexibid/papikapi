@@ -1,3 +1,9 @@
+## 0.1.26 (2026-12-10)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** center mobile frame and style phone border (61b0c16)
+
 ## 0.1.25 (2026-12-10)
 
 ### 🐛 Bug Fixes
