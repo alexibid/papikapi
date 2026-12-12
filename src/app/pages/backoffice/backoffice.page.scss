@@ -93,6 +93,20 @@ ibid-icon-button {
     font-style: italic;
   }
 
+  &__credits-link {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm, 0.75rem);
+    flex-wrap: wrap;
+  }
+
+  &__credits-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
   &__heading {
     display: flex;
     align-items: baseline;
@@ -179,5 +193,58 @@ ibid-icon-button {
     display: block;
     height: auto;
     min-height: 9rem;
+  }
+
+  &__sync {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs, 0.5rem);
+  }
+
+  &__sync-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm, 0.75rem);
+    flex-wrap: wrap;
+  }
+
+  &__sync-warning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs, 0.5rem);
+    padding: var(--spacing-sm, 0.75rem);
+    --papikapi-paper-fill: var(--papikapi-yellow-bg);
+  }
+
+  &__privacy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__privacy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+  }
+
+  &__privacy-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    color: var(--color-ink);
+    font-size: var(--text-s);
+    font-weight: 600;
+    text-decoration: none;
+    --papikapi-paper-fill: var(--papikapi-sheet);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
   }
 }

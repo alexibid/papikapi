@@ -19,6 +19,10 @@ export class FigureProgressStore {
     this.facade.registerCustomFigures(ids);
   }
 
+  unregisterCustomFigures(ids: readonly string[]): void {
+    this.facade.unregisterCustomFigures(ids);
+  }
+
   markSeen(pieces: number): void {
     const cur = this.facade.seenPiecesByFigure()[this.facade.currentFigureId()];
     if (cur === pieces) return;

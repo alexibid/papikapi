@@ -1,0 +1,152 @@
+<article class="papikapi-showcase">
+  <header class="papikapi-showcase__hero">
+    <div class="papikapi-showcase__hero-copy">
+      <ibid-badge [label]="i18n.translate('showcaseBadge')" size="sm" />
+      <h1 class="papikapi-showcase__title">{{ i18n.translate('showcaseTitle') }}</h1>
+      <p class="papikapi-showcase__subtitle">{{ i18n.translate('showcaseSubtitle') }}</p>
+      <div class="papikapi-showcase__actions">
+        <a
+          class="papikapi-showcase__cta"
+          [href]="playStoreUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          [ibidHandDrawn]="2"
+          [ibidTactile]="'primary'"
+          ibidFocusState
+        >
+          {{ i18n.translate('showcaseInstallCta') }}
+        </a>
+        <a
+          class="papikapi-showcase__privacy-link"
+          routerLink="/privacy"
+          [ibidHandDrawn]="1"
+          [ibidTactile]="'secondary'"
+          ibidFocusState
+        >
+          {{ i18n.translate('showcasePrivacyLink') }}
+        </a>
+      </div>
+    </div>
+
+    <ibid-card class="papikapi-showcase__stage-card" [intensity]="2">
+      <div class="papikapi-showcase__stage-header">
+        <div>
+          <h2 class="papikapi-showcase__stage-title">{{ selectedFigureName() }}</h2>
+          <p class="papikapi-showcase__stage-hint">{{ i18n.translate('showcaseStageHint') }}</p>
+        </div>
+        <ibid-badge [label]="piecesLabel(selectedFigureId())" size="sm" />
+      </div>
+
+      <div class="papikapi-showcase__stage-frame">
+        <papikapi-assembly-stage
+          [source]="figureSource()"
+          [modelSource]="figureModel()"
+          [built]="selectedPieceCount()"
+          [complete]="true"
+          [ariaLabel]="i18n.translate('showcaseStageAria')"
+          [releaseLabel]="i18n.translate('childStageRelease')"
+          [completeLabel]="i18n.translate('childStageComplete')"
+          [animatedLabel]="i18n.translate('childStageAnimated')"
+          [animateToEndLabel]="i18n.translate('childStageAnimateToEnd')"
+          (ready)="onStageReady()"
+          (failed)="onStageFailed($event)"
+        />
+      </div>
+
+      @if (stageError()) {
+        <div class="papikapi-showcase__error" role="alert">
+          <p class="papikapi-showcase__error-text">{{ i18n.translate('showcaseStageError') }}</p>
+        </div>
+      }
+    </ibid-card>
+  </header>
+
+  <ibid-divider />
+
+  <section class="papikapi-showcase__catalogue" aria-labelledby="showcase-catalogue-heading">
+    <div class="papikapi-showcase__section-head">
+      <h2 id="showcase-catalogue-heading" class="papikapi-showcase__section-title">
+        {{ i18n.translate('showcaseCatalogueTitle') }}
+      </h2>
+      <p class="papikapi-showcase__section-subtitle">
+        {{ i18n.translate('showcaseCatalogueSubtitle') }}
+      </p>
+    </div>
+
+    @if (loadingCatalogue()) {
+      <ibid-card class="papikapi-showcase__notice" [intensity]="1">
+        <p class="papikapi-showcase__notice-text">{{ i18n.translate('showcaseCatalogueLoading') }}</p>
+      </ibid-card>
+    } @else if (catalogueError()) {
+      <ibid-card class="papikapi-showcase__error" [intensity]="1" role="alert">
+        <p class="papikapi-showcase__error-text">{{ i18n.translate('showcaseCatalogueError') }}</p>
+      </ibid-card>
+    } @else {
+      <div class="papikapi-showcase__grid">
+        @for (figure of figures(); track figure.id) {
+          <ibid-card
+            class="papikapi-showcase__figure-card"
+            [class.papikapi-showcase__figure-card--active]="figure.id === selectedFigureId()"
+            [intensity]="figure.id === selectedFigureId() ? 2 : 1"
+          >
+            @if (previewUrl(figure); as thumb) {
+              <img
+                class="papikapi-showcase__figure-thumb"
+                [src]="thumb"
+                [alt]="figureLabel(figure)"
+                loading="lazy"
+              />
+            }
+            <div class="papikapi-showcase__figure-meta">
+              <h3 class="papikapi-showcase__figure-name">{{ figureLabel(figure) }}</h3>
+              <ibid-badge [label]="piecesLabel(figure.id)" size="xs" />
+            </div>
+            <ibid-button
+              [variant]="figure.id === selectedFigureId() ? 'primary' : 'outlined'"
+              [intensity]="1"
+              [ariaLabel]="figureLabel(figure)"
+              (clicked)="selectFigure(figure.id)"
+            >
+              {{
+                figure.id === selectedFigureId()
+                  ? i18n.translate('showcaseSelectedFigure')
+                  : i18n.translate('showcaseSelectFigure')
+              }}
+            </ibid-button>
+          </ibid-card>
+        }
+      </div>
+    }
+  </section>
+
+  <ibid-divider />
+
+  <ibid-card class="papikapi-showcase__banner" [intensity]="2">
+    <div class="papikapi-showcase__banner-copy">
+      <h2 class="papikapi-showcase__banner-title">{{ i18n.translate('showcaseAppBannerTitle') }}</h2>
+      <p class="papikapi-showcase__banner-text">{{ i18n.translate('showcaseAppBannerText') }}</p>
+    </div>
+    <div class="papikapi-showcase__banner-actions">
+      <a
+        class="papikapi-showcase__cta"
+        [href]="playStoreUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        [ibidHandDrawn]="2"
+        [ibidTactile]="'primary'"
+        ibidFocusState
+      >
+        {{ i18n.translate('showcaseInstallCta') }}
+      </a>
+      <a
+        class="papikapi-showcase__privacy-link"
+        routerLink="/privacy"
+        [ibidHandDrawn]="1"
+        [ibidTactile]="'secondary'"
+        ibidFocusState
+      >
+        {{ i18n.translate('showcasePrivacyLink') }}
+      </a>
+    </div>
+  </ibid-card>
+</article>

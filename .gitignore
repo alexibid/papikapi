@@ -74,3 +74,5 @@ platforms/mobile/ios/App/public/
 .env
 /public/app-env.json
 /public/figures
+
+__screenshots__/

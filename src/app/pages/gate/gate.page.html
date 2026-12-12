@@ -12,32 +12,93 @@
     <papikapi-pictogram name="lock" />
   </span>
 
-  <h1 class="papikapi-gate__title">{{ i18n.translate('gateTitle') }}</h1>
+  <h1 class="papikapi-gate__title">{{ titleText() }}</h1>
 
-  <div class="papikapi-gate__slots" role="img" [attr.aria-label]="i18n.translate('gatePin')">
-    @for (isFilled of slots(); track $index) {
-      <span
-        class="papikapi-gate__slot"
-        [class.papikapi-gate__slot--filled]="isFilled"
-        [ibidHandDrawn]="1"
-      ></span>
-    }
-  </div>
+  @if (subtitleText()) {
+    <p class="papikapi-gate__subtitle">{{ subtitleText() }}</p>
+  }
 
-  <div class="papikapi-gate__keypad">
-    @for (digit of digits; track digit) {
-      <ibid-button class="papikapi-gate__key" variant="outlined" [intensity]="2" (clicked)="press(digit)">
-        {{ digit }}
+  @if (feedbackText()) {
+    <p class="papikapi-gate__feedback" role="alert" aria-live="polite">
+      {{ feedbackText() }}
+    </p>
+  }
+
+  @if (step() === 'setup-google') {
+    <div class="papikapi-gate__actions">
+      <ibid-button
+        class="papikapi-gate__google"
+        variant="primary"
+        [intensity]="2"
+        [busy]="busy()"
+        [disabled]="busy()"
+        (clicked)="signInForSetup()"
+      >
+        {{ busy() ? i18n.translate('gateSigningIn') : i18n.translate('gateSignInGoogle') }}
       </ibid-button>
-    }
-    <ibid-button
-      class="papikapi-gate__key papikapi-gate__key--erase"
-      variant="highlight"
-      [intensity]="2"
-      [ariaLabel]="i18n.translate('gateErase')"
-      (clicked)="erase()"
-    >
-      <span class="papikapi-gate__erase"><papikapi-pictogram name="backspace" /></span>
-    </ibid-button>
-  </div>
+    </div>
+  }
+
+  @if (showKeypad()) {
+    <div class="papikapi-gate__slots" role="img" [attr.aria-label]="i18n.translate('gatePin')">
+      @for (isFilled of slots(); track $index) {
+        <span
+          class="papikapi-gate__slot"
+          [class.papikapi-gate__slot--filled]="isFilled"
+          [ibidHandDrawn]="1"
+        ></span>
+      }
+    </div>
+
+    <div class="papikapi-gate__keypad">
+      @for (digit of digits; track digit) {
+        <ibid-button
+          class="papikapi-gate__key"
+          variant="outlined"
+          [intensity]="2"
+          [disabled]="busy() || (step() === 'unlock' && lockedOut())"
+          (clicked)="press(digit)"
+        >
+          {{ digit }}
+        </ibid-button>
+      }
+      <ibid-button
+        class="papikapi-gate__key papikapi-gate__key--erase"
+        variant="highlight"
+        [intensity]="2"
+        [disabled]="busy() || (step() === 'unlock' && lockedOut())"
+        [ariaLabel]="i18n.translate('gateErase')"
+        (clicked)="erase()"
+      >
+        <span class="papikapi-gate__erase"><papikapi-pictogram name="backspace" /></span>
+      </ibid-button>
+    </div>
+  }
+
+  @if (step() === 'unlock') {
+    <div class="papikapi-gate__actions">
+      @if (parentLock.biometricsAvailable()) {
+        <ibid-button
+          class="papikapi-gate__biometric"
+          variant="secondary"
+          [intensity]="2"
+          [disabled]="busy() || lockedOut()"
+          (clicked)="tryBiometricUnlock()"
+        >
+          {{ biometricLabel() }}
+        </ibid-button>
+      }
+
+      <ibid-button
+        class="papikapi-gate__forgot"
+        variant="outlined"
+        [intensity]="1"
+        [busy]="busy()"
+        [disabled]="busy()"
+        (clicked)="startForgotPin()"
+      >
+        {{ busy() ? i18n.translate('gateReauthenticating') : i18n.translate('gateForgotPin') }}
+      </ibid-button>
+    </div>
+  }
 </section>

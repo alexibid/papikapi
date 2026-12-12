@@ -12,8 +12,19 @@
   box-shadow: none;
 }
 
+:host(.papikapi-root--web) {
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 @media (min-width: 450px) {
-  :host {
+  :host(:not(.papikapi-root--web)) {
     box-sizing: border-box;
     border-radius: 38px !important;
     border: 8px solid #1c1917;

@@ -9,6 +9,7 @@ import { RENDERER_FACTORY } from '@ui/organisms/assembly-stage/renderer-factory'
 import { FigureProgressStore } from '@application/services/figure-progress-store';
 import { DEFAULT_FIGURE_ID } from '@domain/data/shipped-figures';
 import { CreationProgressService } from '@application/services/creation-progress.service';
+import { FigureDriveSyncService } from '@application/services/figure-drive-sync.service';
 import { creationProgressStub } from '../../testing/creation-progress.stub';
 
 const stubRenderer = {
@@ -19,12 +20,14 @@ const stubRenderer = {
 };
 
 describe('HomePage model selection and prompt flow', () => {
+  const figureDriveSync = { queueAndSyncFigure: vi.fn().mockResolvedValue(undefined) };
   let fixture: ComponentFixture<HomePage>;
   let component: HomePage;
   let store: FigureProgressStore;
 
   beforeEach(async () => {
     localStorage.clear();
+    figureDriveSync.queueAndSyncFigure.mockClear();
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [
@@ -33,6 +36,7 @@ describe('HomePage model selection and prompt flow', () => {
         { provide: AssemblyPlanService, useValue: { load: vi.fn().mockRejectedValue(new Error('offline')) } },
         { provide: RENDERER_FACTORY, useValue: () => stubRenderer },
         { provide: CreationProgressService, useValue: creationProgressStub },
+        { provide: FigureDriveSyncService, useValue: figureDriveSync },
         { provide: FINAL_MODEL_LOADER, useValue: () => Promise.reject(new Error('offline')) },
       ],
     }).compileComponents();
@@ -170,6 +174,10 @@ describe('HomePage model selection and prompt flow', () => {
 
     expect(component['activeCreation']()).toBeNull();
     expect(store.progress().currentId).toBe('k7f2p9qx');
+    expect(figureDriveSync.queueAndSyncFigure).toHaveBeenCalledWith('k7f2p9qx', {
+      pt: 'Gato Darth',
+      en: 'Cat Darth',
+    });
 
     // Test alternatives ready and picking flow
     component['onAlternativesReady']({
@@ -231,6 +239,7 @@ describe('HomePage model selection and prompt flow', () => {
     expect(component['figureSource']()).toContain(`?v=${component['modelVersion']()}`);
     expect(component['figureModel']()).toContain(`?v=${component['modelVersion']()}`);
     expect(initialSource).toContain(`?v=${initialVersion}`);
+    expect(figureDriveSync.queueAndSyncFigure).toHaveBeenCalledWith(DEFAULT_FIGURE_ID, undefined);
   });
 
   it('removes shelf header and renders no visible text in the shelf', () => {

@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@/environments/environment';
 import { FigureDisplayNames } from '@ibid/utils';
 import { CatalogueFigure } from '@domain/models/catalogue-figure';
 import { FIGURE_ASSET_STRATEGY } from '@application/strategies/figure-asset.strategy';
+import { readKnownFigures } from '@infrastructure/drive/drive-figure-queue';
 
 export type CreationProgressState = 'running' | 'done' | 'failed';
 
@@ -20,13 +22,16 @@ export type CreationProgressListener = (progress: CreationProgress) => void;
 @Injectable({ providedIn: 'root' })
 export class CreationProgressService {
   private readonly strategy = inject(FIGURE_ASSET_STRATEGY);
+  private readonly inFlightGenerations = new Map<string, Promise<boolean>>();
+  private readonly inFlightPicks = new Map<string, Promise<boolean>>();
+  private lastErrorMessage: string | null = null;
 
   connect(figureId: string, listener: CreationProgressListener): () => void {
     if (typeof EventSource === 'undefined') {
       return () => {};
     }
 
-    const url = `http://localhost:4502/api/creator/progress?id=${encodeURIComponent(figureId)}`;
+    const url = `${environment.creatorBaseUrl}/api/creator/progress?id=${encodeURIComponent(figureId)}`;
     const source = new EventSource(url);
 
     source.onmessage = (event: MessageEvent<string>) => {
@@ -36,83 +41,53 @@ export class CreationProgressService {
           listener(data as CreationProgress);
         }
       } catch {
-        // Ignore unparseable SSE frames
+        return;
       }
     };
 
     return () => source.close();
   }
 
-  private lastErrorMessage: string | null = null;
-
   getLastError(): string | null {
     return this.lastErrorMessage;
   }
 
-  async triggerGeneration(payload: {
+  triggerGeneration(payload: {
     readonly id: string;
     readonly displayName: FigureDisplayNames;
     readonly prompt: string;
     readonly images: readonly string[];
   }): Promise<boolean> {
-    this.lastErrorMessage = null;
-    if (typeof fetch !== 'function') {
-      return false;
+    const existing = this.inFlightGenerations.get(payload.id);
+    if (existing) {
+      return existing;
     }
 
-    try {
-      const response = await fetch('http://localhost:4502/api/creator/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        try {
-          const body = (await response.json()) as { error?: string };
-          this.lastErrorMessage = body?.error ?? `HTTP ${response.status}: ${response.statusText}`;
-        } catch {
-          this.lastErrorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
-      }
-      return response.ok;
-    } catch (err) {
-      this.lastErrorMessage = (err as Error).message;
-      return false;
-    }
+    const request = this.postCreatorAction('/api/creator/generate', payload).finally(() => {
+      this.inFlightGenerations.delete(payload.id);
+    });
+    this.inFlightGenerations.set(payload.id, request);
+    return request;
   }
 
-  async triggerPick(payload: {
+  triggerPick(payload: {
     readonly id: string;
     readonly pick: number;
   }): Promise<boolean> {
-    this.lastErrorMessage = null;
-    if (typeof fetch !== 'function') {
-      return false;
+    const existing = this.inFlightPicks.get(payload.id);
+    if (existing) {
+      return existing;
     }
 
-    try {
-      const response = await fetch('http://localhost:4502/api/creator/pick', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        try {
-          const body = (await response.json()) as { error?: string };
-          this.lastErrorMessage = body?.error ?? `HTTP ${response.status}: ${response.statusText}`;
-        } catch {
-          this.lastErrorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
-      }
-      return response.ok;
-    } catch (err) {
-      this.lastErrorMessage = (err as Error).message;
-      return false;
-    }
+    const request = this.postCreatorAction('/api/creator/pick', payload).finally(() => {
+      this.inFlightPicks.delete(payload.id);
+    });
+    this.inFlightPicks.set(payload.id, request);
+    return request;
   }
 
   sheetUrl(figureId: string): string {
-    return `http://localhost:4502/api/creator/sheet?id=${encodeURIComponent(figureId)}`;
+    return `${environment.creatorBaseUrl}/api/creator/sheet?id=${encodeURIComponent(figureId)}`;
   }
 
   async checkInfo(figureId: string): Promise<{
@@ -125,7 +100,7 @@ export class CreationProgressService {
 
     try {
       const response = await fetch(
-        `http://localhost:4502/api/creator/info?id=${encodeURIComponent(figureId)}`
+        `${environment.creatorBaseUrl}/api/creator/info?id=${encodeURIComponent(figureId)}`
       );
       if (!response.ok) return null;
       return (await response.json()) as {
@@ -138,6 +113,49 @@ export class CreationProgressService {
   }
 
   async fetchCatalogue(): Promise<readonly CatalogueFigure[]> {
-    return this.strategy.fetchCatalogue();
+    const base = await this.strategy.fetchCatalogue();
+    const known = readKnownFigures();
+    if (known.length === 0) return base;
+    const seen = new Set(base.map((fig) => fig.id));
+    const merged = [...base];
+    for (const fig of known) {
+      if (!seen.has(fig.id)) {
+        seen.add(fig.id);
+        merged.push(fig);
+      }
+    }
+    return merged;
+  }
+
+  private async postCreatorAction(path: string, payload: unknown): Promise<boolean> {
+    this.lastErrorMessage = null;
+    if (typeof fetch !== 'function') {
+      this.lastErrorMessage = 'Fetch API is unavailable.';
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${environment.creatorBaseUrl}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        this.lastErrorMessage = await this.readErrorMessage(response);
+      }
+      return response.ok;
+    } catch (err) {
+      this.lastErrorMessage = err instanceof Error ? err.message : String(err);
+      return false;
+    }
+  }
+
+  private async readErrorMessage(response: Response): Promise<string> {
+    try {
+      const body = (await response.json()) as { error?: string };
+      return body?.error ?? `HTTP ${response.status}: ${response.statusText}`;
+    } catch {
+      return `HTTP ${response.status}: ${response.statusText}`;
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { BehaviourDomainId } from '@domain/models/behaviour-domain';
+import { PointsState } from './points.state';
 
 export const PointsActions = createActionGroup({
   source: 'Child Points',
@@ -23,8 +24,10 @@ export const PointsActions = createActionGroup({
     'Set Override Pieces': props<{ pieces: number }>(),
     'Mark Figure Seen': props<{ figureId: string; pieces: number }>(),
     'Register Custom Figures': props<{ ids: readonly string[] }>(),
+    'Unregister Custom Figures': props<{ ids: readonly string[] }>(),
     'Add Points To Diary': props<{ points: number; domain?: BehaviourDomainId }>(),
     'Load Child': props<{ childId: string }>(),
+    'Restore Progress': props<{ state: PointsState }>(),
     'Reset': emptyProps(),
   },
 });

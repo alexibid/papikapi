@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { environment } from '@/environments/environment';
 import { ButtonComponent, HandDrawnDirective } from 'ibid-ui';
 import { I18nService } from '@ibid/services';
 import { FigureDisplayNames } from '@ibid/utils';
@@ -44,7 +45,7 @@ export class ModelAlternativesModalComponent {
     const customUrl = this.sheetUrl();
     if (customUrl) return customUrl;
     const figureId = encodeURIComponent(this.figureId());
-    return `http://localhost:4502/api/creator/sheet?id=${figureId}`;
+    return `${environment.creatorBaseUrl}/api/creator/sheet?id=${figureId}`;
   });
 
   readonly confirmLabel = computed(() => {

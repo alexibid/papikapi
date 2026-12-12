@@ -1,0 +1,53 @@
+:host {
+  display: contents;
+}
+
+.papikapi-consent-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+
+  &__card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    width: 100%;
+    max-width: 28rem;
+    max-height: 90dvh;
+    overflow-y: auto;
+    --papikapi-paper-fill: var(--papikapi-sheet);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  &__intro,
+  &__detail {
+    margin: 0;
+    font-size: var(--text-s);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+}

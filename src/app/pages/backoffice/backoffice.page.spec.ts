@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { provideStore } from '@ngrx/store';
 import { I18N_CONFIG_TOKEN } from '@ibid/services';
+import { pointsReducer } from '@application/state/points.reducer';
+import { getInitialPointsState } from '@application/state/points.state';
 import { PAPIKAPI_I18N_CONFIG } from '../../i18n.config';
 import { BackofficePage } from './backoffice.page';
 
@@ -13,6 +16,7 @@ describe('BackofficePage', () => {
       imports: [BackofficePage],
       providers: [
         provideRouter([]),
+        provideStore({ points: pointsReducer }, { initialState: { points: getInitialPointsState() } }),
         { provide: I18N_CONFIG_TOKEN, useValue: PAPIKAPI_I18N_CONFIG },
       ],
     }).compileComponents();
@@ -39,7 +43,8 @@ describe('BackofficePage', () => {
 
   it('should list every child with bust, name and points, plus a new child button', () => {
     const el = fixture.nativeElement as HTMLElement;
-    const heading = el.querySelector('.papikapi-backoffice__heading');
+    const childrenCard = el.querySelector('.papikapi-backoffice__children')?.closest('ibid-card');
+    const heading = childrenCard?.querySelector('.papikapi-backoffice__heading');
     expect(heading?.textContent).toContain('Crianças');
 
     const kids = Array.from(el.querySelectorAll('.papikapi-backoffice__kid'));

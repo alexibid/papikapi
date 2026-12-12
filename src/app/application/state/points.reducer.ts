@@ -1,6 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
 import { DEFAULT_FIGURE_ID, DEFAULT_FIGURE_PIECES, SHIPPED_FIGURE_IDS, SHIPPED_FIGURE_PIECE_COUNTS } from '@domain/data/shipped-figures';
-import { FigureProgress } from '@domain/models/figure-progress';
 import { DEFAULT_RHYTHM, PLINTH_PIECES } from '@domain/models/rhythm';
 import {
   allocateCreditToCurrent,
@@ -12,34 +11,13 @@ import {
   removeFigureFromShelf,
 } from '@domain/services/figure-cycle';
 import { PointsActions } from './points.actions';
+import { removeCustomFiguresFromState } from './points-custom-figures';
 import {
   CUSTOM_FIGURES_KEY,
-  PointsState,
   figureProgressKey,
   getInitialPointsState,
-  saveStateToStorage,
 } from './points.state';
-
-function stateToProgress(state: PointsState): FigureProgress {
-  const curId = state.currentFigureId;
-  return {
-    currentId: curId,
-    mountedIds: state.mountedFigureIds,
-    baselinePoints: state.rawPoints,
-    seenPieces: state.seenPiecesByFigure[curId] ?? PLINTH_PIECES,
-    seenPiecesByFigure: state.seenPiecesByFigure,
-    unassignedCredit: state.unassignedCredits,
-    consolidatingProgress: state.consolidatingProgress,
-    allocations: state.allocations,
-    shelfIds: state.shelfFigureIds,
-    hiddenShelfIds: state.hiddenShelfFigureIds,
-  };
-}
-
-function persist(state: PointsState): PointsState {
-  saveStateToStorage(state);
-  return state;
-}
+import { persistPointsState as persist, stateToProgress } from './points.persistence';
 
 export const pointsReducer = createReducer(
   getInitialPointsState(),
@@ -277,9 +255,16 @@ export const pointsReducer = createReducer(
     });
   }),
 
+  on(PointsActions.unregisterCustomFigures, (state, { ids }) => {
+    const next = removeCustomFiguresFromState(state, ids);
+    return next === state ? state : persist(next);
+  }),
+
   on(PointsActions.loadChild, (state, { childId }) =>
     childId === state.childId ? state : getInitialPointsState(childId)
   ),
+
+  on(PointsActions.restoreProgress, (_state, { state }) => persist(state)),
 
   on(PointsActions.reset, (state) => {
     if (typeof localStorage !== 'undefined') {

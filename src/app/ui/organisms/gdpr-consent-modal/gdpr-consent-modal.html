@@ -1,0 +1,35 @@
+<div
+  class="papikapi-consent-modal"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="i18n.translate('gdprTitle')"
+>
+  <ibid-scrim [dismissLabel]="i18n.translate('gdprDeclineButton')" (dismissed)="decline()" />
+
+  <ibid-card class="papikapi-consent-modal__card" [ibidHandDrawn]="3">
+    <h2 class="papikapi-consent-modal__title">{{ i18n.translate('gdprTitle') }}</h2>
+    <p class="papikapi-consent-modal__intro">{{ i18n.translate('gdprIntro') }}</p>
+
+    <ibid-divider />
+
+    <p class="papikapi-consent-modal__detail">{{ i18n.translate('gdprLocalBody') }}</p>
+    <p class="papikapi-consent-modal__detail">{{ i18n.translate('gdprOptionalBody') }}</p>
+
+    <div class="papikapi-consent-modal__links">
+      <ibid-button variant="outlined" [intensity]="1" (clicked)="openPrivacy()">
+        {{ i18n.translate('gdprPrivacyLink') }}
+      </ibid-button>
+    </div>
+
+    <ibid-divider />
+
+    <div class="papikapi-consent-modal__actions">
+      <ibid-button variant="primary" [intensity]="3" (clicked)="accept()">
+        {{ i18n.translate('gdprAcceptButton') }}
+      </ibid-button>
+      <ibid-button variant="outlined" [intensity]="2" (clicked)="decline()">
+        {{ i18n.translate('gdprDeclineButton') }}
+      </ibid-button>
+    </div>
+  </ibid-card>
+</div>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <title>404 — Papikapi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#FFF8EF" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        background-color: #fff8ef;
+        color: #38332c;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+
+      .papikapi-not-found {
+        width: 100%;
+        max-width: 32rem;
+        padding: 2rem;
+        background-color: #fffdf9;
+        border: 2px solid #e8dac6;
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 30px rgba(86, 54, 38, 0.14);
+        text-align: center;
+      }
+
+      .papikapi-not-found__code {
+        margin: 0;
+        font-size: 3rem;
+        font-weight: 700;
+        color: #1e40af;
+      }
+
+      .papikapi-not-found__title {
+        margin: 0.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+
+      .papikapi-not-found__message {
+        margin: 0 0 1.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #6b6154;
+      }
+
+      .papikapi-not-found__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+      }
+
+      .papikapi-not-found__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid #1e40af;
+        color: #1e40af;
+        background-color: transparent;
+      }
+
+      .papikapi-not-found__link--primary {
+        background-color: #1e40af;
+        color: #fffdf9;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="papikapi-not-found">
+      <p class="papikapi-not-found__code">404</p>
+      <h1 class="papikapi-not-found__title">Papikapi</h1>
+      <p class="papikapi-not-found__message">
+        This page could not be found. Explore the Papikapi showcase or return to the home screen.
+      </p>
+      <nav class="papikapi-not-found__actions" aria-label="Navigation">
+        <a class="papikapi-not-found__link papikapi-not-found__link--primary" href="/showcase">
+          Explore Showcase
+        </a>
+        <a class="papikapi-not-found__link" href="/">
+          Home
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>

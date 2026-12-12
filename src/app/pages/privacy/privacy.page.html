@@ -1,0 +1,42 @@
+<article class="papikapi-privacy">
+  <header class="papikapi-privacy__header">
+    <ibid-icon-button
+      class="papikapi-privacy__back"
+      [ariaLabel]="i18n.translate('privacyBackToShowcase')"
+      (clicked)="goToShowcase()"
+    >
+      <span class="papikapi-privacy__glyph">
+        <papikapi-pictogram name="arrow-left" />
+      </span>
+    </ibid-icon-button>
+
+    <div class="papikapi-privacy__heading">
+      <h1 class="papikapi-privacy__title">{{ i18n.translate('privacyTitle') }}</h1>
+      <p class="papikapi-privacy__updated">{{ i18n.translate('privacyUpdated') }}</p>
+    </div>
+  </header>
+
+  <ibid-divider />
+
+  <div class="papikapi-privacy__sections">
+    @for (section of sections; track section.titleKey) {
+      <ibid-card class="papikapi-privacy__card" [intensity]="1">
+        <section class="papikapi-privacy__section" [ibidHandDrawn]="1">
+          <h2 class="papikapi-privacy__section-title">{{ i18n.translate(section.titleKey) }}</h2>
+          <p class="papikapi-privacy__section-body">{{ i18n.translate(section.bodyKey) }}</p>
+        </section>
+      </ibid-card>
+    }
+  </div>
+
+  <footer class="papikapi-privacy__footer">
+    <ibid-button
+      variant="outlined"
+      [intensity]="1"
+      [ariaLabel]="i18n.translate('privacyBackToShowcase')"
+      (clicked)="goToShowcase()"
+    >
+      {{ i18n.translate('privacyBackToShowcase') }}
+    </ibid-button>
+  </footer>
+</article>

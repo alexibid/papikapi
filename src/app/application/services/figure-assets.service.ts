@@ -57,6 +57,51 @@ export class FigureAssetsService {
     return `${DRIVE_VIEWER}${pdfId}/view`;
   }
 
+  async cacheCustomAsset(figureId: string, file: string, blob: Blob): Promise<void> {
+    const key = `${CACHE_ORIGIN}/${figureId}/${file}`;
+    await this.writeCache(key, { blob, revision: 'custom' });
+    this.objectUrlOf(key, blob);
+  }
+
+  async cachedAssetUrl(figureId: string, file: string): Promise<string | null> {
+    const key = `${CACHE_ORIGIN}/${figureId}/${file}`;
+    const cached = await this.readCache(key);
+    return cached ? this.objectUrlOf(key, cached.blob) : null;
+  }
+
+  async cachedAssetBlob(figureId: string, file: string): Promise<Blob | null> {
+    const key = `${CACHE_ORIGIN}/${figureId}/${file}`;
+    const cached = await this.readCache(key);
+    return cached ? cached.blob : null;
+  }
+
+  cachedObjectUrlSync(figureId: string, file: string): string | null {
+    return this.objectUrls.get(`${CACHE_ORIGIN}/${figureId}/${file}`) ?? null;
+  }
+
+  async evictFigure(figureId: string): Promise<void> {
+    const prefix = `${CACHE_ORIGIN}/${figureId}/`;
+    for (const [key, url] of this.objectUrls.entries()) {
+      if (key.startsWith(prefix)) {
+        URL.revokeObjectURL(url);
+        this.objectUrls.delete(key);
+      }
+    }
+    for (const key of this.memory.keys()) {
+      if (key.startsWith(prefix)) {
+        this.memory.delete(key);
+      }
+    }
+    if (typeof caches === 'undefined') return;
+    const cache = await caches.open(CACHE_NAME);
+    const keys = await cache.keys();
+    for (const request of keys) {
+      if (request.url.startsWith(prefix)) {
+        await cache.delete(request);
+      }
+    }
+  }
+
   private async entryOf(figureId: string): Promise<FigureEntry> {
     const entry = (await this.loadCatalogue()).entries.get(figureId);
     if (!entry) throw new Error(`Figure not published: ${figureId}`);

@@ -41,7 +41,8 @@ export const ASSEMBLY_PLAN_API_URLS = {
 export const BUILD_ASSET_EXPECTATIONS = {
   excludedGlob: '*/assembly.json',
   modelsInput: 'apps/papikapi-api/public/models',
-  retainedFigureGlobs: ['*/model.glb', '*/sheets.pdf', '*/preview-*.png', '*/art.jpeg', 'index.json'],
+  publicInput: 'apps/papikapi/public',
+  ignoredFigureGlobs: ['figures/**'],
   emptyAssetsConfig: { targets: { build: { options: { assets: [] } } } },
   malformedTargetsConfig: { targets: {} },
   malformedBuildOptionsConfig: { targets: { build: { options: {} } } },

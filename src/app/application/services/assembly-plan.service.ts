@@ -5,7 +5,7 @@ import { AssemblyPlan } from '@domain/assembly/assembly-plan';
 import { readAssemblyPlan } from '@domain/assembly/assembly-plan-reader';
 
 const API_ASSEMBLY_URL_PATTERN =
-  /^http:\/\/localhost:4500\/api\/v1\/models\/([^/?#]+)\/assembly(?:\?.*)?$/;
+  /\/api\/v1\/models\/([^/?#]+)\/assembly(?:\?.*)?$/;
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyPlanService {

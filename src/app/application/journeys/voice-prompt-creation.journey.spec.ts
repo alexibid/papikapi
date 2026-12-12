@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { I18N_CONFIG_TOKEN, SpeechRecognitionService, TranslationService } from '@ibid/services';
 import { isFigureId } from '@ibid/utils';
 import { FigureCreationRequest } from '@domain/models/figure-creation';
+import { CreationProgressService } from '@application/services/creation-progress.service';
 import { PAPIKAPI_I18N_CONFIG } from '../../i18n.config';
+import { creationProgressStub } from '../../testing/creation-progress.stub';
 import { ModelPromptModalComponent } from '../../ui/organisms/model-prompt-modal/model-prompt-modal';
 
 describe('User Journey: Voice-to-Prompt Figure Creation Flow (Generic OCP Dictation PT -> EN)', () => {
@@ -16,6 +18,7 @@ describe('User Journey: Voice-to-Prompt Figure Creation Flow (Generic OCP Dictat
       imports: [ModelPromptModalComponent],
       providers: [
         { provide: I18N_CONFIG_TOKEN, useValue: PAPIKAPI_I18N_CONFIG },
+        { provide: CreationProgressService, useValue: creationProgressStub },
       ],
     }).compileComponents();
 

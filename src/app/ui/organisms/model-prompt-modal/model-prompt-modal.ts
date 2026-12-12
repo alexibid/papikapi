@@ -1,37 +1,32 @@
+import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   Component,
   computed,
   inject,
+  OnInit,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   ButtonComponent,
-  FocusStateDirective,
   FormFieldComponent,
   FormOrchestratorDirective,
   HandDrawnDirective,
-  TactileDirective,
+  IconButtonComponent,
   TextareaComponent,
   TextInputComponent,
   VoiceDictationComponent,
 } from 'ibid-ui';
-import {
-  I18nService,
-  SpeechRecognitionService,
-  SpeechRecognitionState,
-} from '@ibid/services';
-import {
-  MODEL_NEGATIVE_PROMPT,
-  MODEL_SYSTEM_PROMPT,
-  ReferencePhoto,
-  composeStudioPrompt,
-} from '@domain/data/model-generation-prompts';
+import { I18nService, SpeechRecognitionService, SpeechRecognitionState } from '@ibid/services';
+import { MODEL_NEGATIVE_PROMPT, MODEL_SYSTEM_PROMPT, ReferencePhoto, composeStudioPrompt } from '@domain/data/model-generation-prompts';
 import { generateFigureId } from '@ibid/utils';
 import { FigureCreationRequest } from '@domain/models/figure-creation';
+import { CreditsService } from '@application/services/credits.service';
+import { CreationProgressService } from '@application/services/creation-progress.service';
 import { VoicePromptTranslatorService } from '@application/services/voice-prompt-translator.service';
 import { PictogramComponent } from '@ui/atoms/pictogram/pictogram';
 
@@ -42,13 +37,12 @@ export type PromptTab = 'studio' | 'user' | 'system' | 'negative' | 'full' | 'co
   standalone: true,
   imports: [
     ButtonComponent,
-    FocusStateDirective,
     FormFieldComponent,
     FormOrchestratorDirective,
     FormsModule,
     HandDrawnDirective,
+    IconButtonComponent,
     PictogramComponent,
-    TactileDirective,
     TextareaComponent,
     TextInputComponent,
     VoiceDictationComponent,
@@ -56,10 +50,14 @@ export type PromptTab = 'studio' | 'user' | 'system' | 'negative' | 'full' | 'co
   templateUrl: './model-prompt-modal.html',
   styleUrl: './model-prompt-modal.scss',
 })
-export class ModelPromptModalComponent {
+export class ModelPromptModalComponent implements OnInit {
   protected readonly i18n = inject(I18nService);
   protected readonly speech = inject(SpeechRecognitionService);
   protected readonly promptTranslator = inject(VoicePromptTranslatorService);
+  protected readonly credits = inject(CreditsService);
+  private readonly creationProgress = inject(CreationProgressService);
+  private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
 
   private readonly modelNameField = viewChild<TextInputComponent>('modelNameField');
 
@@ -72,9 +70,14 @@ export class ModelPromptModalComponent {
   readonly isWritingVoice = signal(false);
   readonly voiceNotice = signal('');
   private basePromptBeforeDictation = '';
+  readonly hasZeroBalance = computed(() => this.credits.balance() === 0);
 
   constructor() {
     afterNextRender(() => this.modelNameField()?.focus());
+  }
+
+  ngOnInit(): void {
+    void this.credits.initializeStore();
   }
 
   readonly displayNamePreview = computed(() =>
@@ -105,6 +108,17 @@ export class ModelPromptModalComponent {
         return this.userPrompt();
     }
   });
+
+  protected openFilePicker(): void {
+    const input = this.document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.multiple = true;
+    input.addEventListener('change', (event: Event) => {
+      this.onFileSelect(event);
+    });
+    input.click();
+  }
 
   protected onFileSelect(event: Event): void {
     const inputEl = event.target as HTMLInputElement;
@@ -145,22 +159,42 @@ export class ModelPromptModalComponent {
     this.errorMessage.set('');
     this.statusMessage.set('');
 
-    const images = this.photos().map((p) => p.dataUrl);
-    const description = await this.promptTranslator.describeFigure({
-      prompt: rawPrompt,
-      customName: this.modelName(),
-    });
-    await this.copyToClipboard(composeStudioPrompt(description.englishPrompt, images.length));
+    try {
+      const images = this.photos().map((p) => p.dataUrl);
+      const description = await this.promptTranslator.describeFigure({
+        prompt: rawPrompt,
+        customName: this.modelName(),
+      });
+      const figureId = generateFigureId();
+      const ok = await this.creationProgress.triggerGeneration({
+        id: figureId,
+        displayName: description.displayName,
+        prompt: description.englishPrompt,
+        images,
+      });
+      if (!ok) {
+        this.errorMessage.set(this.creationProgress.getLastError() || this.i18n.translate('creationStageFailed'));
+        return;
+      }
+      await this.copyToClipboard(composeStudioPrompt(description.englishPrompt, images.length));
+      this.statusMessage.set(this.i18n.translate('modelCreatedSuccess'));
+      this.modelCreated.emit({
+        figureId,
+        displayName: description.displayName,
+        prompt: description.englishPrompt,
+        images,
+      });
+      this.close();
+    } catch (err) {
+      const fallback = this.i18n.translate('creationStageFailed');
+      this.errorMessage.set(err instanceof Error && err.message ? err.message : fallback);
+    } finally {
+      this.isCreating.set(false);
+    }
+  }
 
-    this.statusMessage.set(this.i18n.translate('modelCreatedSuccess'));
-    this.modelCreated.emit({
-      figureId: generateFigureId(),
-      displayName: description.displayName,
-      prompt: description.englishPrompt,
-      images,
-    });
-    this.isCreating.set(false);
-    this.close();
+  protected retryCreateModel(): Promise<void> {
+    return this.createModel();
   }
 
   private async copyToClipboard(text: string): Promise<void> {
@@ -228,7 +262,6 @@ export class ModelPromptModalComponent {
       if (!rawText) return;
 
       this.isWritingVoice.set(true);
-      // Write to prompt in the spoken/chosen language
       this.promptText.set(rawText);
       this.voiceNotice.set(rawText);
     } catch (err: unknown) {
@@ -246,5 +279,10 @@ export class ModelPromptModalComponent {
 
   protected close(): void {
     this.dismissed.emit();
+  }
+
+  protected goToCreditStore(): void {
+    this.close();
+    void this.router.navigateByUrl('/creditos');
   }
 }

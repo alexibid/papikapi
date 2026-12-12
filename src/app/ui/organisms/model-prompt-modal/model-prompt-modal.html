@@ -1,11 +1,10 @@
 <div class="papikapi-prompt-modal" role="dialog" aria-modal="true" [attr.aria-label]="i18n.translate('promptModalTitle')">
-  <button
-    type="button"
+  <div
     class="papikapi-prompt-modal__backdrop"
-    [attr.aria-label]="i18n.translate('gateClose')"
+    aria-hidden="true"
     (click)="close()"
     (keydown.escape)="close()"
-  ></button>
+  ></div>
 
   <div class="papikapi-prompt-modal__card" [ibidHandDrawn]="3" ibidFormOrchestrator>
     <header class="papikapi-prompt-modal__header">
@@ -19,17 +18,15 @@
         </div>
       </div>
 
-      <button
-        type="button"
+      <ibid-icon-button
         class="papikapi-prompt-modal__close"
-        [ibidHandDrawn]="1"
-        [ibidTactile]="'subtle'"
-        ibidFocusState
-        [attr.aria-label]="i18n.translate('gateClose')"
-        (click)="close()"
+        [intensity]="1"
+        [tactileRole]="'subtle'"
+        [ariaLabel]="i18n.translate('gateClose')"
+        (clicked)="close()"
       >
         <papikapi-pictogram name="close" />
-      </button>
+      </ibid-icon-button>
     </header>
 
     @if (statusMessage()) {
@@ -39,8 +36,23 @@
     }
 
     @if (errorMessage()) {
-      <div class="papikapi-prompt-modal__status papikapi-prompt-modal__status--error" [ibidHandDrawn]="1">
+      <div class="papikapi-prompt-modal__status papikapi-prompt-modal__status--error" role="alert" [ibidHandDrawn]="1">
         <span>⚠ {{ errorMessage() }}</span>
+        <ibid-button
+          class="papikapi-prompt-modal__retry-btn"
+          variant="outlined"
+          [intensity]="1"
+          [disabled]="isCreating()"
+          (clicked)="retryCreateModel()"
+        >
+          {{ i18n.translate('createModelRetry') }}
+        </ibid-button>
+      </div>
+    }
+
+    @if (hasZeroBalance()) {
+      <div class="papikapi-prompt-modal__status papikapi-prompt-modal__status--error" role="alert" [ibidHandDrawn]="1">
+        <span>⚠ {{ i18n.translate('creditsZeroBalanceNotice') }}</span>
       </div>
     }
 
@@ -94,34 +106,27 @@
         @for (photo of photos(); track photo.id) {
           <div class="papikapi-prompt-modal__photo-thumb" [ibidHandDrawn]="1">
             <img [src]="photo.dataUrl" [alt]="photo.name" class="papikapi-prompt-modal__photo-img" />
-            <button
-              type="button"
+            <ibid-icon-button
               class="papikapi-prompt-modal__photo-remove"
-              [ibidTactile]="'danger'"
-              [attr.aria-label]="i18n.translate('gateClose')"
-              (click)="removePhoto(photo.id)"
+              [tactileRole]="'danger'"
+              [ariaLabel]="i18n.translate('gateClose')"
+              (clicked)="removePhoto(photo.id)"
             >
               ✕
-            </button>
+            </ibid-icon-button>
           </div>
         }
 
         @if (photos().length < 3) {
-          <label
+          <ibid-button
             class="papikapi-prompt-modal__add-photo-btn"
-            [ibidHandDrawn]="1"
-            [ibidTactile]="'secondary'"
+            variant="outlined"
+            [intensity]="1"
+            (clicked)="openFilePicker()"
           >
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              class="papikapi-prompt-modal__file-input"
-              (change)="onFileSelect($event)"
-            />
             <papikapi-pictogram name="sparkle" />
             <span>+ {{ i18n.translate('promptAddPhotos') }} ({{ photos().length }}/3)</span>
-          </label>
+          </ibid-button>
         }
       </div>
 
@@ -131,10 +136,19 @@
     </div>
 
     <footer class="papikapi-prompt-modal__footer">
+      @if (hasZeroBalance() && credits.storeAvailable()) {
+        <ibid-button
+          variant="outlined"
+          [intensity]="2"
+          (clicked)="goToCreditStore()"
+        >
+          {{ i18n.translate('creditsGoToStore') }}
+        </ibid-button>
+      }
       <ibid-button
         variant="primary"
         [intensity]="2"
-        [disabled]="!promptText().trim() || isCreating()"
+        [disabled]="!promptText().trim() || isCreating() || hasZeroBalance()"
         [busy]="isCreating()"
         (clicked)="createModel()"
       >

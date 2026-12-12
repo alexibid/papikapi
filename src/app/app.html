@@ -30,3 +30,7 @@
 <main class="papikapi-page">
   <router-outlet></router-outlet>
 </main>
+
+@if (gdprConsent.promptVisible() && !onPrivacyRoute() && !webLayout()) {
+  <papikapi-gdpr-consent-modal />
+}

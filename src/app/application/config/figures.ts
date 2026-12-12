@@ -1,3 +1,4 @@
+import { environment } from '@/environments/environment';
 import { canonicalFigureId } from '@domain/data/shipped-figures';
 
 const FIGURES_ROOT = '/figures';
@@ -32,7 +33,7 @@ export function parseFigureUrl(url: string): FigureAsset | null {
 }
 
 export function studioFigureUrl(asset: FigureAsset): string {
-  return `http://localhost:4500/models/${asset.figureId}/${asset.file}`;
+  return `${environment.studioBaseUrl}/models/${asset.figureId}/${asset.file}`;
 }
 
 export function isStaticAsset(response: Response): boolean {

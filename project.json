@@ -16,37 +16,15 @@
         "assets": [
           {
             "glob": "**/*",
-            "input": "apps/papikapi/public"
+            "input": "apps/papikapi/public",
+            "ignore": [
+              "figures/**"
+            ]
           },
           {
             "glob": "**/*",
             "input": "libs/ibid-ui/assets",
             "output": "."
-          },
-          {
-            "glob": "*/model.glb",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
-          },
-          {
-            "glob": "*/sheets.pdf",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
-          },
-          {
-            "glob": "*/preview-*.png",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
-          },
-          {
-            "glob": "*/art.jpeg",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
-          },
-          {
-            "glob": "index.json",
-            "input": "apps/papikapi-api/public/models",
-            "output": "/figures"
           }
         ]
       },
@@ -62,6 +40,17 @@
               "type": "anyComponentStyle",
               "maximumWarning": "8kb",
               "maximumError": "16kb"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/papikapi/src/environments/environment.ts",
+              "with": "apps/papikapi/src/environments/environment.development.ts"
             }
           ]
         }
@@ -137,6 +126,7 @@
     "mobile-android": {},
     "mobile-ios": {},
     "mobile-apk": {},
+    "mobile-aab": {},
     "desktop": {},
     "desktop-build": {}
   }

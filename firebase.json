@@ -1,0 +1,50 @@
+{
+  "hosting": {
+    "public": "../../dist/apps/papikapi/browser",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/showcase",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/privacy",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/molde",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/adultos",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/onboarding",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/pais",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/diario",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/creditos",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

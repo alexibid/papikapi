@@ -34,6 +34,37 @@
   </div>
 
   <ibid-card>
+    <div class="papikapi-backoffice__sync">
+      <div class="papikapi-backoffice__sync-header">
+        <h2 class="papikapi-backoffice__heading">{{ i18n.translate('driveSyncTitle') }}</h2>
+        <ibid-button
+          variant="outlined"
+          [intensity]="2"
+          (clicked)="syncNow()"
+        >
+          {{ i18n.translate('driveSyncNow') }}
+        </ibid-button>
+      </div>
+      <p class="papikapi-backoffice__note">{{ syncStatusText() }}</p>
+      @if (progressSync.pendingCount() > 0) {
+        <p class="papikapi-backoffice__note">{{ pendingSyncText() }}</p>
+      }
+      @if (progressSync.hasWarning()) {
+        <div class="papikapi-backoffice__sync-warning" role="alert" [ibidHandDrawn]="2">
+          <p class="papikapi-backoffice__note">{{ i18n.translate(progressSync.warningKey()) }}</p>
+          <ibid-button
+            variant="outlined"
+            [intensity]="2"
+            (clicked)="repairRemoteBackup()"
+          >
+            {{ i18n.translate('driveRepairButton') }}
+          </ibid-button>
+        </div>
+      }
+    </div>
+  </ibid-card>
+
+  <ibid-card>
     <div class="papikapi-backoffice__household-bar">
       <div>
         <h2 class="papikapi-backoffice__household-title" style="margin: 0">
@@ -83,6 +114,14 @@
   <a class="papikapi-backoffice__diary" routerLink="/diario" [ibidHandDrawn]="2">
     <span class="papikapi-backoffice__diary-title">{{ i18n.translate('boDiaryTitle') }}</span>
     <span class="papikapi-backoffice__diary-hint">{{ i18n.translate('boDiaryHint') }}</span>
+  </a>
+
+  <a class="papikapi-backoffice__diary papikapi-backoffice__credits-link" routerLink="/creditos" [ibidHandDrawn]="2">
+    <div class="papikapi-backoffice__credits-info">
+      <span class="papikapi-backoffice__diary-title">{{ i18n.translate('boCreditsTitle') }}</span>
+      <span class="papikapi-backoffice__diary-hint">{{ i18n.translate('boCreditsHint') }}</span>
+    </div>
+    <ibid-badge class="papikapi-backoffice__credits-badge" [label]="balanceLabel()" size="sm" />
   </a>
 
   <ibid-card>
@@ -136,6 +175,30 @@
       @for (grade of grades; track grade.id) {
         <papikapi-grade-tile [grade]="grade" />
       }
+    </div>
+  </ibid-card>
+
+  <ibid-card>
+    <div class="papikapi-backoffice__privacy">
+      <h2 class="papikapi-backoffice__heading">{{ i18n.translate('boPrivacyTitle') }}</h2>
+      <p class="papikapi-backoffice__note">{{ i18n.translate('boPrivacyStorageSummary') }}</p>
+      <div class="papikapi-backoffice__privacy-actions">
+        <a
+          class="papikapi-backoffice__privacy-link"
+          [href]="privacyPolicyUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          [ibidHandDrawn]="1"
+        >
+          {{ i18n.translate('boPrivacyPolicyExternal') }}
+        </a>
+        <ibid-button variant="outlined" [intensity]="1" (clicked)="openInAppPrivacy()">
+          {{ i18n.translate('boPrivacyPolicyInApp') }}
+        </ibid-button>
+        <ibid-button variant="outlined" [intensity]="2" (clicked)="reviewGdprConsent()">
+          {{ i18n.translate('boReviewConsent') }}
+        </ibid-button>
+      </div>
     </div>
   </ibid-card>
 </section>

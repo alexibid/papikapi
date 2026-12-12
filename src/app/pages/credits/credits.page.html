@@ -1,0 +1,98 @@
+<section class="papikapi-credits">
+  <header class="papikapi-credits__bar">
+    <ibid-icon-button
+      class="papikapi-credits__back"
+      [ariaLabel]="i18n.translate('back')"
+      (clicked)="goBack()"
+    >
+      <span class="papikapi-credits__glyph">
+        <papikapi-pictogram name="arrow-left" />
+      </span>
+    </ibid-icon-button>
+
+    <ibid-badge class="papikapi-credits__balance" [label]="balanceLabel()" />
+  </header>
+
+  <div class="papikapi-credits__head">
+    <h1 class="papikapi-credits__title">{{ i18n.translate('creditsTitle') }}</h1>
+    <p class="papikapi-credits__subtitle">{{ i18n.translate('creditsSubtitle') }}</p>
+  </div>
+
+  @if (!credits.online()) {
+    <div class="papikapi-credits__notice" role="alert" [ibidHandDrawn]="2">
+      <p class="papikapi-credits__notice-text">{{ i18n.translate('creditsOfflineNotice') }}</p>
+    </div>
+  } @else if (!credits.loading() && !credits.storeAvailable()) {
+    <div class="papikapi-credits__notice" role="status" [ibidHandDrawn]="2">
+      <p class="papikapi-credits__notice-text">{{ i18n.translate('creditsStoreUnavailable') }}</p>
+    </div>
+  }
+
+  @if (credits.statusMessageKey(); as key) {
+    <div class="papikapi-credits__status" role="status" [ibidHandDrawn]="2">
+      <p class="papikapi-credits__status-text">{{ i18n.translate(key) }}</p>
+    </div>
+  }
+
+  <ibid-card class="papikapi-credits__voucher">
+    <div class="papikapi-credits__voucher-body">
+      <h2 class="papikapi-credits__voucher-title">{{ i18n.translate('creditsVoucherTitle') }}</h2>
+      <ibid-form-field [label]="i18n.translate('creditsVoucherLabel')">
+        <ibid-text-input
+          id="voucherCodeInput"
+          [placeholder]="i18n.translate('creditsVoucherPlaceholder')"
+          [value]="voucherCode()"
+          [disabled]="credits.redeemingVoucher()"
+          (valueChange)="onVoucherCodeChange($event)"
+        />
+      </ibid-form-field>
+      @if (credits.voucherFeedback(); as feedback) {
+        @if (feedback.kind === 'success') {
+          <div class="papikapi-credits__status" role="status" [ibidHandDrawn]="2">
+            <p class="papikapi-credits__status-text">{{ voucherFeedbackMessage() }}</p>
+          </div>
+        } @else {
+          <div class="papikapi-credits__notice" role="alert" [ibidHandDrawn]="2">
+            <p class="papikapi-credits__notice-text">{{ voucherFeedbackMessage() }}</p>
+          </div>
+        }
+      }
+      <div class="papikapi-credits__package-actions">
+        <ibid-button
+          variant="primary"
+          [disabled]="credits.redeemingVoucher() || !voucherCode().trim()"
+          [busy]="credits.redeemingVoucher()"
+          (clicked)="redeem()"
+        >
+          {{ i18n.translate('creditsVoucherButton') }}
+        </ibid-button>
+      </div>
+    </div>
+  </ibid-card>
+
+  <div class="papikapi-credits__packages">
+    @for (pkg of credits.packages(); track pkg.productId) {
+      <ibid-card class="papikapi-credits__package">
+        <div class="papikapi-credits__package-body">
+          <div class="papikapi-credits__package-header">
+            <h2 class="papikapi-credits__package-title">{{ pkg.title }}</h2>
+            <ibid-badge [label]="pkg.priceString" size="sm" />
+          </div>
+          @if (pkg.description) {
+            <p class="papikapi-credits__package-description">{{ pkg.description }}</p>
+          }
+          <div class="papikapi-credits__package-actions">
+            <ibid-button
+              variant="primary"
+              [disabled]="!credits.canPurchase()"
+              [busy]="credits.purchasingProductId() === pkg.productId"
+              (clicked)="buy(pkg.productId)"
+            >
+              {{ i18n.translate('creditsBuyButton') }}
+            </ibid-button>
+          </div>
+        </div>
+      </ibid-card>
+    }
+  </div>
+</section>

@@ -1,0 +1,227 @@
+.papikapi-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding-bottom: var(--spacing-xl);
+
+  &__hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+    align-items: center;
+
+    @media (min-width: 768px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+  }
+
+  &__hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+    color: var(--color-ink);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: var(--text-m);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    align-items: center;
+  }
+
+  &__cta,
+  &__privacy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--text-s);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &__cta {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  &__privacy-link {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  &__stage-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &__stage-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+  }
+
+  &__stage-title {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__stage-hint {
+    margin: var(--spacing-2xs) 0 0;
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  &__stage-frame {
+    position: relative;
+    width: 100%;
+    height: 320px;
+
+    @media (min-width: 768px) {
+      height: 400px;
+    }
+  }
+
+  &__catalogue {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__section-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+  }
+
+  &__section-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__section-subtitle {
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  &__figure-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+
+    &--active {
+      --papikapi-paper-fill: var(--papikapi-butter-bg);
+    }
+  }
+
+  &__figure-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background-color: var(--color-bg);
+  }
+
+  &__figure-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+  }
+
+  &__figure-name {
+    margin: 0;
+    font-size: var(--text-m);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__notice {
+    --papikapi-paper-fill: var(--papikapi-yellow-bg);
+  }
+
+  &__notice-text {
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--color-ink);
+  }
+
+  &__error {
+    padding: var(--spacing-sm);
+    background-color: var(--papikapi-red-bg);
+    color: var(--papikapi-red-text);
+  }
+
+  &__error-text {
+    margin: 0;
+    font-size: var(--text-s);
+    font-weight: 500;
+  }
+
+  &__banner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    --papikapi-paper-fill: var(--papikapi-peach-bg);
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__banner-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__banner-title {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__banner-text {
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  &__banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    align-items: center;
+  }
+}

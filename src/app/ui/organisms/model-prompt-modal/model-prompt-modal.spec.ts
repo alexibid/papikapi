@@ -1,6 +1,8 @@
+import type { MockInstance } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { isFigureId } from '@ibid/utils';
 import { FigureCreationRequest } from '@domain/models/figure-creation';
+import { CreationProgressService } from '@application/services/creation-progress.service';
 import { ModelPromptModalComponent } from './model-prompt-modal';
 
 type CreatedModel = FigureCreationRequest;
@@ -8,12 +10,16 @@ type CreatedModel = FigureCreationRequest;
 describe('ModelPromptModalComponent', () => {
   let fixture: ComponentFixture<ModelPromptModalComponent>;
   let component: ModelPromptModalComponent;
+  let triggerGeneration: MockInstance<CreationProgressService['triggerGeneration']>;
 
   beforeEach(async () => {
     vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [ModelPromptModalComponent],
     }).compileComponents();
+    triggerGeneration = vi
+      .spyOn(TestBed.inject(CreationProgressService), 'triggerGeneration')
+      .mockResolvedValue(true);
 
     fixture = TestBed.createComponent(ModelPromptModalComponent);
     component = fixture.componentInstance;
@@ -130,6 +136,12 @@ describe('ModelPromptModalComponent', () => {
     expect(isFigureId(createdEvent!['figureId'])).toBe(true);
     expect(createdEvent!['displayName']).toEqual({ pt: 'Gato Tobias', en: 'Tuxedo cat Tobias' });
     expect(createdEvent!['images']).toEqual(['data:image/jpeg;base64,abc123']);
+    expect(triggerGeneration).toHaveBeenCalledWith({
+      id: createdEvent!['figureId'],
+      displayName: { pt: 'Gato Tobias', en: 'Tuxedo cat Tobias' },
+      prompt: 'a tuxedo cat Tobias, black and white',
+      images: ['data:image/jpeg;base64,abc123'],
+    });
     expect(component.statusMessage()).toBeTruthy();
   });
 

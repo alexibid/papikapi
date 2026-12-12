@@ -1,0 +1,80 @@
+.papikapi-privacy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: var(--spacing-xl);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  &__back {
+    --ibid-icon-button-size: 3.6rem;
+    --ibid-icon-button-padding: 0;
+    --papikapi-paper-fill: transparent;
+    --ibid-icon-button-color: var(--color-ink);
+  }
+
+  &__glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__updated {
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  &__sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__section-title {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__section-body {
+    margin: 0;
+    font-size: var(--text-m);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-start;
+  }
+}

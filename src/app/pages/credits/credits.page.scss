@@ -1,0 +1,95 @@
+.papikapi-credits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+  }
+
+  &__back {
+    --ibid-icon-button-size: 3.6rem;
+    --ibid-icon-button-padding: 0;
+    --papikapi-paper-fill: transparent;
+    --ibid-icon-button-color: var(--color-ink);
+  }
+
+  &__glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 400;
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: var(--text-s);
+  }
+
+  &__notice,
+  &__status {
+    padding: var(--spacing-sm);
+    --papikapi-paper-fill: var(--papikapi-yellow-bg);
+  }
+
+  &__notice-text,
+  &__status-text {
+    margin: 0;
+    font-size: var(--text-s);
+  }
+
+  &__packages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__voucher-body,
+  &__package-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  &__package-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+  }
+
+  &__voucher-title,
+  &__package-title {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  &__package-description {
+    margin: 0;
+    font-size: var(--text-s);
+  }
+
+  &__package-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

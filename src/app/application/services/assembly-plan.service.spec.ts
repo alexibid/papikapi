@@ -12,6 +12,7 @@ interface BuildAssetEntry {
   readonly glob: string;
   readonly input: string;
   readonly output?: string;
+  readonly ignore?: readonly string[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -160,13 +161,14 @@ describe('AssemblyPlanService', () => {
       const globs = buildAssets.map((entry) => entry.glob);
 
       expect(globs).not.toContain(BUILD_ASSET_EXPECTATIONS.excludedGlob);
-      for (const expectedGlob of BUILD_ASSET_EXPECTATIONS.retainedFigureGlobs) {
-        expect(buildAssets).toContainEqual({
-          glob: expectedGlob,
-          input: BUILD_ASSET_EXPECTATIONS.modelsInput,
-          output: '/figures',
-        });
-      }
+      expect(buildAssets.map((entry) => entry.input)).not.toContain(
+        BUILD_ASSET_EXPECTATIONS.modelsInput
+      );
+      expect(buildAssets).toContainEqual({
+        glob: '**/*',
+        input: BUILD_ASSET_EXPECTATIONS.publicInput,
+        ignore: BUILD_ASSET_EXPECTATIONS.ignoredFigureGlobs,
+      });
     });
 
     it('should throw when project configuration is missing targets or build assets', () => {
