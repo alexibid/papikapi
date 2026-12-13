@@ -1,3 +1,13 @@
+## 0.1.28 (2026-12-13)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** pass the adult area gate in e2e journeys (e6d9d42)
+
+### 🚀 Features
+
+- **papikapi:** add parent lock, credits, privacy consent and drive progress sync (3813be7)
+
 ## 0.1.26 (2026-12-10)
 
 ### 🐛 Bug Fixes
