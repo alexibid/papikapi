@@ -1,5 +1,15 @@
 import { FlowRecorder, expect, test } from '@ibid/testing';
-import { CHILD_GATE, EN, GATE_KEY, PROFILE, STAGE, freezeClock, openSeeded, t } from '../support/app';
+import {
+  CHILD_GATE,
+  EN,
+  PROFILE,
+  STAGE,
+  enterPin,
+  freezeClock,
+  openSeeded,
+  t,
+  visit,
+} from '../support/app';
 
 test.describe('Application shell', () => {
   test('moves between the child screen, the parent gate and the diary', async ({ page }, testInfo) => {
@@ -13,11 +23,11 @@ test.describe('Application shell', () => {
 
     await page.locator(CHILD_GATE).click();
     await expect(page).toHaveURL(/\/adultos$/);
-    for (const key of [0, 1, 2, 3]) await page.locator(GATE_KEY).nth(key).click();
+    await enterPin(page);
     await expect(page).toHaveURL(/\/pais$/);
     await recorder.step(2, 'enter the pin', 'the parent area opens');
 
-    await page.goto('/diario', { waitUntil: 'commit' });
+    await visit(page, '/diario');
     await expect(page.locator(PROFILE)).toHaveText(t('profileToChild'));
     await page.locator(PROFILE).click();
     await expect(page.locator(STAGE)).toBeVisible();

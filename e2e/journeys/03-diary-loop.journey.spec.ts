@@ -19,6 +19,7 @@ import {
   freezeClock,
   openEmpty,
   openSeeded,
+  reload,
   sentenceFor,
   t,
   write,
@@ -43,7 +44,7 @@ test.describe('The diary loop', () => {
     await expect(page.locator(ENTRY_DOMAINS).first()).toHaveText(`${TAREFAS} · ${FAMILIA}`);
     await recorder.step(2, 'confirm the reading', 'the entry carries both domains');
 
-    await page.reload({ waitUntil: 'commit' });
+    await reload(page, '/diario');
     await expect(page.locator(ENTRY_DOMAINS).first()).toHaveText(`${TAREFAS} · ${FAMILIA}`);
     await recorder.step(3, 'reload', 'the reading survived');
   });
@@ -101,7 +102,7 @@ test.describe('The diary loop', () => {
     await write(page, sentenceFor('escola'));
 
     await expect(page.locator(ENTRY_TEXT).first()).toHaveText(sentenceFor('escola'));
-    await page.reload({ waitUntil: 'commit' });
+    await reload(page, '/diario');
     await expect(page.locator(ENTRY_TEXT).first()).toHaveText(sentenceFor('escola'));
   });
 

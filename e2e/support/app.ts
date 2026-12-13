@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
 import { Page, expect } from '@playwright/test';
 import { PAPIKAPI_I18N_CONFIG } from '../../src/app/i18n.config';
+import { CURRENT_CONSENT_POLICY_VERSION } from '../../src/app/domain/models/gdpr-consent';
+import type { StoredPinRecord } from '../../src/app/domain/models/parent-lock';
 import {
   CLAUSE_JOINER,
   PENDING_SENTENCE,
@@ -74,6 +77,26 @@ export const CREDIT_PIP = '.papikapi-child__credit-pip';
 
 export const SEEDED_ENTRIES = 59;
 
+const TEST_PIN = '1234';
+const TEST_PIN_SALT = 'e2e-salt';
+
+const TEST_PIN_RECORD: StoredPinRecord = {
+  hash: createHash('sha256').update(`${TEST_PIN_SALT}:${TEST_PIN}`).digest('hex'),
+  salt: TEST_PIN_SALT,
+  googleIdentity: 'parent@e2e.test',
+};
+
+const STORED_ADULT_STATE: Record<string, string> = {
+  'papikapi.parent_lock.pin': JSON.stringify(TEST_PIN_RECORD),
+  'papikapi.gdpr_consent': JSON.stringify({
+    accepted: true,
+    policyVersion: CURRENT_CONSENT_POLICY_VERSION,
+    timestampIso: '2023-11-14T00:00:00.000Z',
+  }),
+};
+
+const ADULT_PATHS = ['/pais', '/diario', '/creditos'];
+
 export async function freezeClock(page: Page, at: number): Promise<void> {
   await page.clock.setFixedTime(new Date(at));
 }
@@ -89,8 +112,39 @@ async function keepStudioServicesOffline(page: Page): Promise<void> {
   await page.route('**/figures/**', (route) => route.fulfill({ status: 404 }));
 }
 
+async function storeAdultState(page: Page): Promise<void> {
+  await page.addInitScript((state) => {
+    for (const [key, value] of Object.entries(state)) {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+    }
+  }, STORED_ADULT_STATE);
+}
+
+export async function enterPin(page: Page): Promise<void> {
+  for (const digit of TEST_PIN) {
+    await page.locator(GATE_KEY).filter({ hasText: digit }).click();
+  }
+}
+
+async function passGate(page: Page, path: string): Promise<void> {
+  await expect(page).toHaveURL(/\/adultos\?returnUrl=/, { timeout: 30_000 });
+  await enterPin(page);
+  await expect(page).toHaveURL(new RegExp(`${path}$`), { timeout: 20_000 });
+}
+
+export async function visit(page: Page, path: string): Promise<void> {
+  await page.goto(path, { waitUntil: 'commit' });
+  if (ADULT_PATHS.includes(path)) await passGate(page, path);
+}
+
+export async function reload(page: Page, path: string): Promise<void> {
+  await page.reload({ waitUntil: 'commit' });
+  if (ADULT_PATHS.includes(path)) await passGate(page, path);
+}
+
 async function waitForBridge(page: Page, path: string): Promise<void> {
   await keepStudioServicesOffline(page);
+  await storeAdultState(page);
   await page.goto(path, { waitUntil: 'commit' });
   await page.waitForFunction(() => typeof window.papikapiDev?.seed === 'function', undefined, {
     timeout: 30_000,
@@ -100,12 +154,14 @@ async function waitForBridge(page: Page, path: string): Promise<void> {
 export async function openEmpty(page: Page, path = '/'): Promise<void> {
   await waitForBridge(page, path);
   await page.evaluate(() => window.papikapiDev?.reset());
+  if (ADULT_PATHS.includes(path)) await passGate(page, path);
 }
 
 export async function openSeeded(page: Page, path = '/'): Promise<void> {
   await waitForBridge(page, '/diario');
+  await passGate(page, '/diario');
   await expect(page.locator(ENTRY)).toHaveCount(SEEDED_ENTRIES, { timeout: 60_000 });
-  if (path !== '/diario') await page.goto(path, { waitUntil: 'commit' });
+  if (path !== '/diario') await visit(page, path);
 }
 
 export async function write(page: Page, text: string): Promise<void> {
