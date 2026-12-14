@@ -1,6 +1,6 @@
 {
   "name": "papikapi",
-  "version": "0.1.29",
+  "version": "0.9.1",
   "private": true,
   "dependencies": {
     "@ngrx/effects": "^22.0.1",
