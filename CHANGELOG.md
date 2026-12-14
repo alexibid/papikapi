@@ -1,3 +1,9 @@
+## 0.9.2 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** use a free port for e2e and remove internal product notes (0bc2718)
+
 ## 0.1.29 (2026-12-14)
 
 ### 🐛 Bug Fixes
