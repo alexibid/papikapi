@@ -38,13 +38,11 @@ Built on three pillars: **the prize is physical**, **the adult never fills in a 
 
 Around that: there is no Papikapi account, no backend, no database — we never receive a word of a family's diary. Synchronisation is **adult-to-adult only**: two parents, two phones, one household file in **their own Google Drive**.
 
-Having no infrastructure to pay for is also what makes the app free: the adult unlocks more figures by **watching a rewarded ad on their own screen**, instead of paying a subscription. Advertising lives strictly behind the **"Grown-ups!"** tab; the child build carries no ad code at all. See [`PRD.md`](PRD.md) §1.6 for the exact boundary and §6 for the obligations that follow.
+Advertising lives strictly behind the **"Grown-ups!"** tab; the child build carries no ad code at all.
 
 Angular 22 with signals, `libs/ibid-ui` under the **Papikapi** theme, RxDB for local storage, and the 3D figure rendered with **three.js**. Designed for the phone, and packaged for Android and iOS with Capacitor and for the desktop with Tauri.
 
-See [`PRD.md`](PRD.md) for the full vision, the functional requirements and the active roadmap (§5), and [`MVP.md`](MVP.md) for the scope and acceptance of the first shippable version.
-
-> **Status:** pre-MVP. The loop from sentence — typed or dictated — to points to folds works end to end, and the figure builds piece by piece as points arrive. The **"Grown-ups!"** crossing asks for a four-digit PIN but does not check it yet. Not yet built: household sharing through Drive and rewarded advertising. See `PRD.md` §5.
+> **Status:** pre-MVP. The loop from sentence — typed or dictated — to points to folds works end to end, and the figure builds piece by piece as points arrive. The **"Grown-ups!"** crossing asks for a four-digit PIN but does not check it yet. Not yet built: household sharing through Drive and rewarded advertising.
 
 ---
 
@@ -68,8 +66,6 @@ apps/papikapi/            # the app inside the ibid-workspace monorepo
 │   ├── mobile/         # Capacitor project (android, ios), app id com.ibid.papikapi
 │   └── desktop/        # Tauri project
 ├── uploads/            # reference material (Git ignored)
-├── PRD.md              # product vision, requirements and roadmap
-├── MVP.md              # MVP scope, acceptance and batch plan
 └── project.json        # only what makes this app different from the others
 ```
 
@@ -231,7 +227,7 @@ This product concerns a minor and is treated as YMYL throughout.
 - **We run no server.** No account, no backend, no database of ours. A household's diary syncs **adult-to-adult** through **their own Google Drive**, never through us.
 - **Advertising is only ever rendered on the adult's screen**, behind the **"Grown-ups!"** tab, and never while the child's screen is showing.
 - **Consent before personalised ads** in the EEA and the UK, through a certified CMP. Refusing leaves the app fully usable with non-personalised advertising.
-- **Never write that nothing leaves the device.** It is not true any more, and an overstated privacy claim is a liability with users, with store reviewers and under consumer protection rules. `PRD.md` §1.6 is the claim to make.
+- **Never write that nothing leaves the device.** It is not true any more, and an overstated privacy claim is a liability with users, with store reviewers and under consumer protection rules.
 - The assistant **scores events, never traits**. _"Helped with dinner"_ is an event; _"is helpful"_ is a profile of a minor, which is a different legal object under EU Regulation 2024/1689.
 - GDPR and parental consent apply. The Portuguese digital consent age is 13 (Portuguese Law 58/2019, art. 16) — confirm with a lawyer; national law diverges within the EU.
 - The product gives no medical, legal or financial advice, and makes no clinical claim.

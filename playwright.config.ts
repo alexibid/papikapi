@@ -1,7 +1,9 @@
 import { defineConfig } from '@playwright/test';
 import { DEVICE_PROJECTS, basePlaywrightConfig } from '../../tools/playwright/playwright.base';
+import { e2ePort } from '../../tools/playwright/free-port';
 
-const BASE_URL = 'http://localhost:4401';
+const E2E_PORT = e2ePort(4401);
+const BASE_URL = `http://localhost:${E2E_PORT}`;
 
 export default defineConfig({
   ...basePlaywrightConfig,
@@ -12,10 +14,10 @@ export default defineConfig({
     baseURL: BASE_URL
   },
   webServer: {
-    command: 'npx nx run papikapi:serve-e2e',
+    command: `npx nx run papikapi:serve-e2e --port=${E2E_PORT}`,
     cwd: '../..',
     url: BASE_URL,
-    reuseExistingServer: !process.env['CI'],
+    reuseExistingServer: false,
     timeout: 120 * 1000
   }
 });
