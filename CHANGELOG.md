@@ -1,3 +1,9 @@
+## 0.1.29 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **papikapi:** drop old product docs and run e2e on a free port (34a1c7a)
+
 ## 0.1.28 (2026-12-13)
 
 ### 🐛 Bug Fixes
